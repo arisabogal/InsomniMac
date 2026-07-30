@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A10000012F90000100000001 /* Sparkle.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A10000042F90000100000001 /* Sparkle.xcframework */; };
 		A10000052F90000100000001 /* Sparkle.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A10000042F90000100000001 /* Sparkle.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		A20000012F90000200000001 /* InsomniMacWatchdog in Embed Helpers */ = {isa = PBXBuildFile; fileRef = A20000032F90000200000001 /* InsomniMacWatchdog */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +27,13 @@
 			remoteGlobalIDString = DB024BA82F7B1B0400B6D7B4;
 			remoteInfo = InsomniMac;
 		};
+		A20000022F90000200000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DB024BA12F7B1B0400B6D7B4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A20000072F90000200000001;
+			remoteInfo = InsomniMacWatchdog;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -33,6 +41,7 @@
 		DB024BA92F7B1B0400B6D7B4 /* InsomniMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InsomniMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB024BB62F7B1B0600B6D7B4 /* InsomniMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InsomniMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DB024BC02F7B1B0600B6D7B4 /* InsomniMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InsomniMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000032F90000200000001 /* InsomniMacWatchdog */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = InsomniMacWatchdog; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -45,6 +54,17 @@
 				A10000052F90000100000001 /* Sparkle.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A20000042F90000200000001 /* Embed Helpers */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				A20000012F90000200000001 /* InsomniMacWatchdog in Embed Helpers */,
+			);
+			name = "Embed Helpers";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -63,6 +83,11 @@
 		DB024BC32F7B1B0600B6D7B4 /* InsomniMacUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = InsomniMacUITests;
+			sourceTree = "<group>";
+		};
+		A20000052F90000200000001 /* InsomniMacWatchdog */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = InsomniMacWatchdog;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -90,6 +115,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A20000062F90000200000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -98,6 +130,7 @@
 			children = (
 				A10000042F90000100000001 /* Sparkle.xcframework */,
 				DB024BAB2F7B1B0400B6D7B4 /* InsomniMac */,
+				A20000052F90000200000001 /* InsomniMacWatchdog */,
 				DB024BB92F7B1B0600B6D7B4 /* InsomniMacTests */,
 				DB024BC32F7B1B0600B6D7B4 /* InsomniMacUITests */,
 				DB024BAA2F7B1B0400B6D7B4 /* Products */,
@@ -108,6 +141,7 @@
 			isa = PBXGroup;
 			children = (
 				DB024BA92F7B1B0400B6D7B4 /* InsomniMac.app */,
+				A20000032F90000200000001 /* InsomniMacWatchdog */,
 				DB024BB62F7B1B0600B6D7B4 /* InsomniMacTests.xctest */,
 				DB024BC02F7B1B0600B6D7B4 /* InsomniMacUITests.xctest */,
 			);
@@ -125,10 +159,12 @@
 				DB024BA62F7B1B0400B6D7B4 /* Frameworks */,
 				DB024BA72F7B1B0400B6D7B4 /* Resources */,
 				A10000062F90000100000001 /* Embed Frameworks */,
+				A20000042F90000200000001 /* Embed Helpers */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A20000092F90000200000001 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				DB024BAB2F7B1B0400B6D7B4 /* InsomniMac */,
@@ -139,6 +175,27 @@
 			productName = InsomniMac;
 			productReference = DB024BA92F7B1B0400B6D7B4 /* InsomniMac.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A20000072F90000200000001 /* InsomniMacWatchdog */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A200000C2F90000200000001 /* Build configuration list for PBXNativeTarget "InsomniMacWatchdog" */;
+			buildPhases = (
+				A20000082F90000200000001 /* Sources */,
+				A20000062F90000200000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A20000052F90000200000001 /* InsomniMacWatchdog */,
+			);
+			name = InsomniMacWatchdog;
+			packageProductDependencies = (
+			);
+			productName = InsomniMacWatchdog;
+			productReference = A20000032F90000200000001 /* InsomniMacWatchdog */;
+			productType = "com.apple.product-type.tool";
 		};
 		DB024BB52F7B1B0600B6D7B4 /* InsomniMacTests */ = {
 			isa = PBXNativeTarget;
@@ -222,8 +279,9 @@
 			productRefGroup = DB024BAA2F7B1B0400B6D7B4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = (
+				targets = (
 				DB024BA82F7B1B0400B6D7B4 /* InsomniMac */,
+				A20000072F90000200000001 /* InsomniMacWatchdog */,
 				DB024BB52F7B1B0600B6D7B4 /* InsomniMacTests */,
 				DB024BBF2F7B1B0600B6D7B4 /* InsomniMacUITests */,
 			);
@@ -276,6 +334,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A20000082F90000200000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -288,6 +353,11 @@
 			isa = PBXTargetDependency;
 			target = DB024BA82F7B1B0400B6D7B4 /* InsomniMac */;
 			targetProxy = DB024BC12F7B1B0600B6D7B4 /* PBXContainerItemProxy */;
+		};
+		A20000092F90000200000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A20000072F90000200000001 /* InsomniMacWatchdog */;
+			targetProxy = A20000022F90000200000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -420,7 +490,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = NYS2JHDP96;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -432,7 +502,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = arisabogal.InsomniMac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -454,7 +524,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = NYS2JHDP96;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -466,7 +536,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = arisabogal.InsomniMac;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -559,6 +629,46 @@
 			};
 			name = Release;
 		};
+		A200000A2F90000200000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = NYS2JHDP96;
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				PRODUCT_BUNDLE_IDENTIFIER = arisabogal.InsomniMac.Watchdog;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A200000B2F90000200000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = NYS2JHDP96;
+				ENABLE_HARDENED_RUNTIME = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.2;
+				PRODUCT_BUNDLE_IDENTIFIER = arisabogal.InsomniMac.Watchdog;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -594,6 +704,15 @@
 			buildConfigurations = (
 				DB024BD12F7B1B0600B6D7B4 /* Debug */,
 				DB024BD22F7B1B0600B6D7B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A200000C2F90000200000001 /* Build configuration list for PBXNativeTarget "InsomniMacWatchdog" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A200000A2F90000200000001 /* Debug */,
+				A200000B2F90000200000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

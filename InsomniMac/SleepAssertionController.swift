@@ -10,131 +10,211 @@ import IOKit
 import IOKit.pwr_mgt
 
 @MainActor
-final class SleepAssertionController {
-    private static let setClamshellSleepStateMethod: UInt32 = 12
+protocol PowerAssertionDriving: AnyObject {
+    func beginActivity() -> NSObjectProtocol
+    func endActivity(_ token: NSObjectProtocol)
+    func createAssertion(type: CFString, name: String, id: inout IOPMAssertionID) -> IOReturn
+    func refreshAssertion(_ id: IOPMAssertionID) -> IOReturn
+    func releaseAssertion(_ id: IOPMAssertionID) -> IOReturn
+}
 
-    private var activityToken: NSObjectProtocol?
-    private var systemSleepAssertionID: IOPMAssertionID = 0
-    private var displaySleepAssertionID: IOPMAssertionID = 0
-    private var didDisableClamshellSleep = false
-
-    func activate(preventLidClosedSleep: Bool) -> IOReturn? {
-        guard activityToken == nil else { return nil }
-
-        activityToken = ProcessInfo.processInfo.beginActivity(
+@MainActor
+final class SystemPowerAssertionDriver: PowerAssertionDriving {
+    func beginActivity() -> NSObjectProtocol {
+        ProcessInfo.processInfo.beginActivity(
             options: [.idleSystemSleepDisabled, .idleDisplaySleepDisabled],
             reason: "Awake Lock is active"
         )
-
-        createAssertion(
-            type: kIOPMAssertPreventUserIdleSystemSleep as CFString,
-            name: "InsomniMac System Sleep Lock",
-            id: &systemSleepAssertionID
-        )
-
-        createAssertion(
-            type: kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
-            name: "InsomniMac Display Sleep Lock",
-            id: &displaySleepAssertionID
-        )
-
-        guard preventLidClosedSleep else { return nil }
-
-        let result = setClamshellSleepDisabled(true)
-        if result == kIOReturnSuccess {
-            didDisableClamshellSleep = true
-            return nil
-        }
-
-        return result
     }
 
-    func deactivate() {
-        if didDisableClamshellSleep {
-            if setClamshellSleepDisabled(false) == kIOReturnSuccess {
-                didDisableClamshellSleep = false
-            }
-        }
-
-        if let activityToken {
-            ProcessInfo.processInfo.endActivity(activityToken)
-            self.activityToken = nil
-        }
-
-        releaseAssertion(&systemSleepAssertionID)
-        releaseAssertion(&displaySleepAssertionID)
+    func endActivity(_ token: NSObjectProtocol) {
+        ProcessInfo.processInfo.endActivity(token)
     }
 
-    func updateLidClosedSleepPrevention(_ isEnabled: Bool) -> IOReturn? {
-        guard activityToken != nil else { return nil }
-
-        if isEnabled {
-            guard !didDisableClamshellSleep else { return nil }
-
-            let result = setClamshellSleepDisabled(true)
-            if result == kIOReturnSuccess {
-                didDisableClamshellSleep = true
-                return nil
-            }
-
-            return result
-        }
-
-        if didDisableClamshellSleep {
-            let result = setClamshellSleepDisabled(false)
-
-            if result != kIOReturnSuccess {
-                return result
-            }
-
-            didDisableClamshellSleep = false
-        }
-
-        return nil
-    }
-
-    private func createAssertion(
+    func createAssertion(
         type: CFString,
         name: String,
         id: inout IOPMAssertionID
-    ) {
-        guard id == 0 else { return }
-
-        let result = IOPMAssertionCreateWithName(
+    ) -> IOReturn {
+        IOPMAssertionCreateWithName(
             type,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),
             name as CFString,
             &id
         )
-
-        if result != kIOReturnSuccess {
-            id = 0
-        }
     }
 
-    private func releaseAssertion(_ id: inout IOPMAssertionID) {
-        guard id != 0 else { return }
+    func refreshAssertion(_ id: IOPMAssertionID) -> IOReturn {
+        let level = NSNumber(value: kIOPMAssertionLevelOn)
+        return IOPMAssertionSetProperty(id, kIOPMAssertionLevelKey as CFString, level)
+    }
+
+    func releaseAssertion(_ id: IOPMAssertionID) -> IOReturn {
         IOPMAssertionRelease(id)
-        id = 0
+    }
+}
+
+@MainActor
+protocol ClamshellSleepPreventing: AnyObject {
+    var isRunning: Bool { get }
+    func start() throws
+    func stop()
+}
+
+@MainActor
+final class SleepAssertionController {
+    enum Failure: LocalizedError {
+        case assertionCreation(name: String, code: IOReturn)
+        case assertionRepair(name: String, code: IOReturn)
+        case clamshellWatchdog(String)
+
+        var errorDescription: String? {
+            switch self {
+            case let .assertionCreation(name, code):
+                "Could not create the \(name) power assertion (IOKit error \(code))."
+            case let .assertionRepair(name, code):
+                "Could not repair the \(name) power assertion (IOKit error \(code))."
+            case let .clamshellWatchdog(message):
+                "Could not protect against lid-close sleep: \(message)"
+            }
+        }
     }
 
-    private func setClamshellSleepDisabled(_ isDisabled: Bool) -> IOReturn {
-        let powerManagementConnection = IOPMFindPowerManagement(mach_port_t(MACH_PORT_NULL))
-        guard powerManagementConnection != IO_OBJECT_NULL else {
-            return kIOReturnNotFound
-        }
-        defer { IOServiceClose(powerManagementConnection) }
+    private struct Assertion {
+        let type: CFString
+        let name: String
+        var id: IOPMAssertionID = 0
+    }
 
-        var input: [UInt64] = [isDisabled ? 1 : 0]
-        return input.withUnsafeMutableBufferPointer { buffer in
-            IOConnectCallScalarMethod(
-                powerManagementConnection,
-                Self.setClamshellSleepStateMethod,
-                buffer.baseAddress,
-                1,
-                nil,
-                nil
-            )
+    private let powerDriver: any PowerAssertionDriving
+    private let clamshellWatchdog: any ClamshellSleepPreventing
+
+    private var activityToken: NSObjectProtocol?
+    private var systemAssertion = Assertion(
+        type: kIOPMAssertPreventUserIdleSystemSleep as CFString,
+        name: "InsomniMac System Sleep Lock"
+    )
+    private var displayAssertion = Assertion(
+        type: kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+        name: "InsomniMac Display Sleep Lock"
+    )
+    private var preventsLidClosedSleep = false
+
+    init() {
+        self.powerDriver = SystemPowerAssertionDriver()
+        self.clamshellWatchdog = ClamshellWatchdogClient()
+    }
+
+    init(
+        powerDriver: any PowerAssertionDriving,
+        clamshellWatchdog: any ClamshellSleepPreventing
+    ) {
+        self.powerDriver = powerDriver
+        self.clamshellWatchdog = clamshellWatchdog
+    }
+
+    func activate(preventLidClosedSleep: Bool) throws {
+        guard activityToken == nil else { return }
+
+        activityToken = powerDriver.beginActivity()
+
+        do {
+            try createAssertion(&systemAssertion)
+            try createAssertion(&displayAssertion)
+
+            if preventLidClosedSleep {
+                try startClamshellWatchdog()
+            }
+
+            preventsLidClosedSleep = preventLidClosedSleep
+        } catch {
+            deactivate()
+            throw error
+        }
+    }
+
+    func deactivate() {
+        preventsLidClosedSleep = false
+        clamshellWatchdog.stop()
+
+        if let activityToken {
+            powerDriver.endActivity(activityToken)
+            self.activityToken = nil
+        }
+
+        releaseAssertion(&systemAssertion)
+        releaseAssertion(&displayAssertion)
+    }
+
+    func updateLidClosedSleepPrevention(_ isEnabled: Bool) throws {
+        guard activityToken != nil else { return }
+
+        if isEnabled {
+            try startClamshellWatchdog()
+        } else {
+            clamshellWatchdog.stop()
+        }
+
+        preventsLidClosedSleep = isEnabled
+    }
+
+    func verifyAndRepair() throws {
+        guard activityToken != nil else { return }
+
+        try refreshOrRecreateAssertion(&systemAssertion)
+        try refreshOrRecreateAssertion(&displayAssertion)
+
+        if preventsLidClosedSleep, !clamshellWatchdog.isRunning {
+            try startClamshellWatchdog()
+        }
+    }
+
+    private func createAssertion(_ assertion: inout Assertion) throws {
+        guard assertion.id == 0 else { return }
+
+        let result = powerDriver.createAssertion(
+            type: assertion.type,
+            name: assertion.name,
+            id: &assertion.id
+        )
+
+        guard result == kIOReturnSuccess else {
+            assertion.id = 0
+            throw Failure.assertionCreation(name: assertion.name, code: result)
+        }
+    }
+
+    private func refreshOrRecreateAssertion(_ assertion: inout Assertion) throws {
+        if assertion.id != 0,
+           powerDriver.refreshAssertion(assertion.id) == kIOReturnSuccess {
+            return
+        }
+
+        releaseAssertion(&assertion)
+
+        let result = powerDriver.createAssertion(
+            type: assertion.type,
+            name: assertion.name,
+            id: &assertion.id
+        )
+
+        guard result == kIOReturnSuccess else {
+            assertion.id = 0
+            throw Failure.assertionRepair(name: assertion.name, code: result)
+        }
+    }
+
+    private func releaseAssertion(_ assertion: inout Assertion) {
+        guard assertion.id != 0 else { return }
+        _ = powerDriver.releaseAssertion(assertion.id)
+        assertion.id = 0
+    }
+
+    private func startClamshellWatchdog() throws {
+        do {
+            try clamshellWatchdog.start()
+        } catch {
+            throw Failure.clamshellWatchdog(error.localizedDescription)
         }
     }
 }

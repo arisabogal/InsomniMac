@@ -13,6 +13,7 @@ import ServiceManagement
 @MainActor
 final class AwakeLockController: ObservableObject {
     @Published private(set) var isActive = false
+    @Published private(set) var isProtectionVerified = false
     @Published private(set) var opensAtLogin = false
     @Published private(set) var showOverlayWhenActive = true
     @Published private(set) var preventsLidClosedSleep = false
@@ -23,6 +24,16 @@ final class AwakeLockController: ObservableObject {
 
     var hotKeyDisplay: String {
         currentHotKey.displayString
+    }
+
+    var statusTitle: String {
+        guard isActive else { return "Awake Lock Inactive" }
+        return isProtectionVerified ? "Awake Lock Verified" : "Awake Lock Needs Attention"
+    }
+
+    var statusSystemImage: String {
+        guard isActive else { return "lock.open.fill" }
+        return isProtectionVerified ? "lock.shield.fill" : "exclamationmark.triangle.fill"
     }
 
     private let hotKeyMonitor: GlobalHotKeyMonitor
@@ -39,7 +50,9 @@ final class AwakeLockController: ObservableObject {
     )
 
     private var screenObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
     private var terminationObserver: NSObjectProtocol?
+    private var verificationTask: Task<Void, Never>?
     private var onboardingWindowController: OnboardingWindowController?
 
     init() {
@@ -67,13 +80,23 @@ final class AwakeLockController: ObservableObject {
             }
         }
 
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.verifyProtectionNow()
+            }
+        }
+
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification,
             object: nil,
             queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.removeRemoteModeInstructions()
+                self?.shutdownForTermination()
             }
         }
 
@@ -87,9 +110,13 @@ final class AwakeLockController: ObservableObject {
         if let screenObserver {
             NotificationCenter.default.removeObserver(screenObserver)
         }
+        if let wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
         if let terminationObserver {
             NotificationCenter.default.removeObserver(terminationObserver)
         }
+        verificationTask?.cancel()
     }
 
     func toggle() {
@@ -100,24 +127,37 @@ final class AwakeLockController: ObservableObject {
         guard !isActive else { return }
 
         lastStatusMessage = nil
+        isProtectionVerified = false
         NSApp.activate(ignoringOtherApps: true)
         if showOverlayWhenActive {
             overlayCoordinator.activate()
         }
-        if let error = sleepAssertionController.activate(
-            preventLidClosedSleep: preventsLidClosedSleep
-        ) {
-            lastStatusMessage = lidClosedSleepErrorMessage(error)
+
+        do {
+            try sleepAssertionController.activate(
+                preventLidClosedSleep: preventsLidClosedSleep
+            )
+        } catch {
+            overlayCoordinator.deactivate()
+            sleepAssertionController.deactivate()
+            lastStatusMessage = "Awake Lock could not start. \(error.localizedDescription)"
+            return
         }
+
         isActive = true
+        isProtectionVerified = true
+        startVerificationLoop()
         synchronizeRemoteModeInstructions()
     }
 
     func deactivate() {
         guard isActive else { return }
 
+        verificationTask?.cancel()
+        verificationTask = nil
         overlayCoordinator.deactivate()
         sleepAssertionController.deactivate()
+        isProtectionVerified = false
         isActive = false
         removeRemoteModeInstructions()
     }
@@ -146,18 +186,28 @@ final class AwakeLockController: ObservableObject {
     }
 
     func setPreventsLidClosedSleep(_ shouldPreventSleep: Bool) {
-        UserDefaults.standard.set(shouldPreventSleep, forKey: Self.preventLidClosedSleepPreferenceKey)
-        preventsLidClosedSleep = shouldPreventSleep
-
         guard isActive else {
+            UserDefaults.standard.set(
+                shouldPreventSleep,
+                forKey: Self.preventLidClosedSleepPreferenceKey
+            )
+            preventsLidClosedSleep = shouldPreventSleep
             lastStatusMessage = nil
             return
         }
 
-        if let error = sleepAssertionController.updateLidClosedSleepPrevention(shouldPreventSleep) {
-            lastStatusMessage = lidClosedSleepErrorMessage(error)
-        } else {
+        do {
+            try sleepAssertionController.updateLidClosedSleepPrevention(shouldPreventSleep)
+            UserDefaults.standard.set(
+                shouldPreventSleep,
+                forKey: Self.preventLidClosedSleepPreferenceKey
+            )
+            preventsLidClosedSleep = shouldPreventSleep
+            isProtectionVerified = true
             lastStatusMessage = nil
+        } catch {
+            isProtectionVerified = true
+            lastStatusMessage = "Lid-close protection could not be enabled. \(error.localizedDescription)"
         }
     }
 
@@ -204,13 +254,52 @@ final class AwakeLockController: ObservableObject {
     }
 
     private func handleScreenConfigurationChange() {
-        guard isActive, showOverlayWhenActive else { return }
-        overlayCoordinator.synchronizeWithCurrentScreens()
+        guard isActive else { return }
+        if showOverlayWhenActive {
+            overlayCoordinator.synchronizeWithCurrentScreens()
+        }
+        verifyProtectionNow()
     }
 
     private func handleUnexpectedOverlayClose() {
         deactivate()
         lastStatusMessage = "Awake Lock ended because an overlay closed unexpectedly."
+    }
+
+    private func startVerificationLoop() {
+        verificationTask?.cancel()
+        verificationTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                self?.verifyProtectionNow()
+            }
+        }
+    }
+
+    private func verifyProtectionNow() {
+        guard isActive else { return }
+
+        do {
+            try sleepAssertionController.verifyAndRepair()
+            if !isProtectionVerified {
+                isProtectionVerified = true
+                lastStatusMessage = nil
+            }
+        } catch {
+            let message = "Awake Lock stopped after protection could not be repaired. \(error.localizedDescription)"
+            deactivate()
+            lastStatusMessage = message
+        }
+    }
+
+    private func shutdownForTermination() {
+        if isActive {
+            deactivate()
+        } else {
+            sleepAssertionController.deactivate()
+            removeRemoteModeInstructions()
+        }
     }
 
     private static let opensAtLoginPreferenceKey = "opensAtLogin"
@@ -306,7 +395,4 @@ final class AwakeLockController: ObservableObject {
         }
     }
 
-    private func lidClosedSleepErrorMessage(_ error: IOReturn) -> String {
-        "Awake Lock is active, but macOS did not allow preventing lid-close sleep. IOKit error: \(error)."
-    }
 }

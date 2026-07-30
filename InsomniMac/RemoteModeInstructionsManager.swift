@@ -28,7 +28,8 @@ struct RemoteModeInstructionsManager {
     private var globalInstructionFiles: [URL] {
         let candidates = [
             homeDirectory.appending(path: ".codex/AGENTS.md"),
-            homeDirectory.appending(path: ".agents/AGENTS.md")
+            homeDirectory.appending(path: ".agents/AGENTS.md"),
+            homeDirectory.appending(path: ".claude/CLAUDE.md")
         ]
         let existingFiles = candidates.filter { fileManager.fileExists(atPath: $0.path) }
 

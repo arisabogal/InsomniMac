@@ -3,6 +3,32 @@
     <channel>
         <title>InsomniMac</title>
         <item>
+            <title>1.1</title>
+            <pubDate>Wed, 29 Jul 2026 17:46:00 -0700</pubDate>
+            <link>https://insomnimac.vercel.app</link>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.2</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# InsomniMac 1.1
+
+This release makes Awake Lock substantially more resilient for unattended and closed-lid remote access.
+
+## Highlights
+
+- Verifies macOS power assertions every five seconds and repairs them if the system drops them.
+- Uses a dedicated clamshell watchdog to keep lid-close protection active.
+- Restores normal lid sleep if InsomniMac quits, crashes, or is force-quit.
+- Rechecks protection after wake and display configuration changes.
+- Reports whether Awake Lock is actively verified instead of only showing the requested state.
+- Rolls back partial activation when macOS rejects an assertion.
+- Adds Remote Mode support for Claude instructions in `~/.claude/CLAUDE.md`.
+- Adds fault-injection tests for assertion and watchdog recovery.
+
+For the best unattended reliability, keep the Mac connected to power and test the full remote connection before leaving it.
+]]></description>
+            <enclosure url="https://github.com/arisabogal/InsomniMac/releases/download/v1.1/InsomniMac-v1.1.zip" length="3931060" type="application/octet-stream" sparkle:edSignature="amMwuJxJDU4wCfDp1Q2ii0RjZlyV5n5LAcrxerw9MvS9pfJLNyxFJLEvAKZaXNozxAfmNL1+8EM0FrSHE10kDw=="/>
+        </item>
+        <item>
             <title>1.0</title>
             <pubDate>Wed, 15 Jul 2026 10:28:00 -0700</pubDate>
             <link>https://insomnimac.vercel.app</link>

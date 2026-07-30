@@ -14,7 +14,7 @@ struct StatusMenuView: View {
     let updater: SPUUpdater
 
     var body: some View {
-        Text(controller.isActive ? "Awake Lock Active" : "Awake Lock Inactive")
+        Label(controller.statusTitle, systemImage: controller.statusSystemImage)
 
         Text("Hotkey: \(controller.hotKeyDisplay)")
             .foregroundStyle(.secondary)

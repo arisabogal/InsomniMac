@@ -33,12 +33,8 @@ struct InsomniMacApp: App {
                 updater: appDelegate.updaterController.updater
             )
         } label: {
-            Image(systemName: awakeLockController.isActive ? "lock.fill" : "lock.open.fill")
-                .accessibilityLabel(
-                    awakeLockController.isActive
-                    ? "Awake Lock is active"
-                    : "Awake Lock is inactive"
-                )
+            Image(systemName: awakeLockController.statusSystemImage)
+                .accessibilityLabel(awakeLockController.statusTitle)
         }
     }
 }

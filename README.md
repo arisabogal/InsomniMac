@@ -4,6 +4,12 @@ InsomniMac is a small, open-source macOS menu bar utility that keeps your Mac aw
 
 Use a global keyboard shortcut to toggle Awake Lock, show an optional full-screen overlay, launch at login, and share remote-mode context with supported coding agents.
 
+## Reliability
+
+Awake Lock verifies its macOS power assertions every five seconds and repairs them if needed. The optional **Prevent Sleep When Lid Closes** mode uses a bundled watchdog that reapplies lid protection while InsomniMac is active and restores normal lid sleep if the app quits or crashes.
+
+macOS can still force sleep or shut down for critical battery, thermal, hardware, or system-update conditions. For unattended remote access, connect the Mac to reliable power and test the complete remote connection before leaving it.
+
 ## Download
 
 Download the latest packaged build from the [InsomniMac website](https://insomnimac.vercel.app). The current universal build supports Intel and Apple silicon Macs running macOS 26.2 or later.
