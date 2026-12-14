@@ -3,14 +3,6 @@ import { MenuDemo } from "@/components/MenuDemo";
 
 const githubUrl = "https://github.com/arisabogal/InsomniMac";
 
-function ArrowIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
-      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 function GitHubIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
@@ -19,136 +11,110 @@ function GitHubIcon() {
   );
 }
 
-function Shortcut({ className = "" }: { className?: string }) {
+function Brand() {
   return (
-    <div className={`shortcut ${className}`.trim()} aria-label="Default keyboard shortcut Command Shift Backslash">
-      <kbd><span>⌘</span></kbd><kbd><span>⇧</span></kbd><kbd><span>{"\\"}</span></kbd>
-    </div>
+    <a className="brand" href="#top">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M3 1h18v2h1v17h-2v2h2v2H2v-2h2v-2H2V3h1z" />
+        <path fill="#09092d" d="M5 4h14v10H5zm9 13h5v1h-5zM5 20h14v2H5z" />
+        <path fill="#74fce1" d="M8 6h2v4H8zm6 0h2v4h-2zm-4 5h4v1h-4z" />
+      </svg>
+      InsomniMac
+    </a>
+  );
+}
+
+function Download() {
+  return (
+    <a className="button download" href="/downloads/InsomniMac.zip" download>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+        <path d="M17.1 1c.2 2.6-2.1 5.2-4.8 5.1C12 3.7 14.4 1.2 17.1 1ZM21 8.3c-4 2.3-3.5 7.2.6 8.9-1 2.6-2.9 5.8-5 5.8-1.5 0-2.2-1-4.2-1s-2.9 1-4.3 1C5.6 23 2 16.9 2 12.6c0-3.9 2.6-6.3 5.7-6.3 1.7 0 3.1 1.1 4.4 1.1 1.1 0 3-1.2 4.8-1.2 1.7 0 3.2.7 4.1 2.1Z" />
+      </svg>
+      Download for Mac
+    </a>
   );
 }
 
 export default function Home() {
   return (
-    <main>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="InsomniMac home">
-          <Image
-            className="wordmark-icon"
-            src="/insomnimac-icon.png"
-            alt=""
-            width={32}
-            height={32}
-          />
-          InsomniMac
-        </a>
-        <nav aria-label="Primary navigation">
+    <div id="top">
+      <header className="wrap">
+        <Brand />
+        <nav aria-label="Primary">
           <a href="#features">Features</a>
-          <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="nav-download" href="/downloads/InsomniMac.zip" download>
-            Download
-          </a>
+          <a href="#demo">Live demo</a>
+          <a className="github" href={githubUrl}><GitHubIcon /> GitHub</a>
         </nav>
       </header>
-
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <h1 className="hero-enter delay-two">Keep your Mac reachable.</h1>
-          <p className="hero-intro hero-enter delay-three">
-            InsomniMac prevents sleep so remote-control agents<br />{" "}stay connected when you step away.
-          </p>
-          <div className="hero-shortcut hero-enter delay-four">
-            <span>Default shortcut</span>
-            <Shortcut />
+      <main>
+        <section className="hero">
+          <Image className="scene" src="/night.webp" alt="" fill priority unoptimized />
+          <div className="wrap">
+            <div className="copy">
+              <h1>Keep your Mac <span>awake.</span>
+                <svg viewBox="0 0 47 10" aria-hidden="true" fill="currentColor" fillRule="evenodd">
+                  <path id="letter-a" d="M1 3h6v1h1v6H1V9H0V7h1V6h5V5H1zm1 4v1h4V7z" />
+                  <path d="M9 3h2v5h1V5h2v3h1V3h2v6h-1v1h-3V9h-1v1h-2V9H9z" />
+                  <use href="#letter-a" x="18" />
+                  <path d="M27 0h2v5h2V4h1V3h3v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-3V9h-1V8h-2v2h-2zM37 3h6v1h1v3h-6v1h5v2h-6V9h-1V4h1zm1 2v1h4V5zm7 3h2v2h-2z" />
+                </svg></h1>
+              <p>InsomniMac keeps your Mac awake so remote sessions and coding agents stay connected while you’re away.</p>
+              <div className="actions">
+                <Download />
+                <a href="#demo" className="button demo-link">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <path d="M5 3 16 10 5 17Z" strokeLinejoin="round" />
+                  </svg>
+                  Try the demo
+                </a>
+              </div>
+              <small>Free &amp; open source · macOS 26.2+ · Intel &amp; Apple silicon</small>
+            </div>
           </div>
-          <div className="hero-actions hero-enter delay-four">
-            <a className="button button-primary" href="/downloads/InsomniMac.zip" download>
-              Download for Mac <ArrowIcon />
-            </a>
-            <a className="button button-secondary" href={githubUrl} target="_blank" rel="noreferrer">
-              <GitHubIcon /> View source
-            </a>
+        </section>
+
+        <section className="wrap features" id="features" aria-label="Features">
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 2h8v2H8zm-2 2h2v6H6zm10 0h2v6h-2zM4 10h16v12H4z" />
+              <path fill="var(--sky)" d="M10 13h4v3h-1v3h-2v-3h-1z" />
+            </svg>
+            <h2>Awake Lock</h2>
+            <p>Prevent idle sleep with one shortcut. InsomniMac checks every five seconds and restores the lock if needed.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fillRule="evenodd" d="M2 4h20v14H2zm2 2v10h16V6zm-4 13h24v2H0zM9 8h2v4H9zm4 0h2v4h-2z" />
+            </svg>
+            <h2>Closed-lid mode</h2>
+            <p>Choose to keep your MacBook awake with the lid closed. Plug it in before you head out.</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fillRule="evenodd" d="M2 3h20v17H2zm2 5v10h16V8zm2 2h2v2H6zm2 2h2v2H8zm-2 2h2v2H6zm6 0h5v2h-5z" />
+            </svg>
+            <h2>Agent integration</h2>
+            <p>Share Remote Mode with supported coding agents so they know when to send screenshots or recordings.</p>
+          </article>
+        </section>
+
+        <section className="wrap demo" id="demo">
+          <div>
+            <h2>Try the menu bar.</h2>
+            <p>Toggle Awake Lock, change the shortcut, or drag the little Mac around. Everything in this demo stays in your browser.</p>
+            <div className="keys">
+              Default shortcut
+              <kbd>⌘</kbd><kbd>⇧</kbd><kbd>\</kbd>
+            </div>
+            <Download />
           </div>
-          <p className="compatibility hero-enter delay-four">v1.0 · Intel + Apple silicon · macOS 26.2+</p>
-        </div>
-
-        <div className="hero-art hero-enter delay-three">
-          <Image
-            className="hero-visual"
-            src="/insomnimac-hero-transparent.png"
-            alt="An awake Mac connected by a blue line to a remote-control cursor, secured by Awake Lock"
-            width={1536}
-            height={1024}
-            priority
-          />
-        </div>
-      </section>
-
-      <section className="how" id="how">
-        <div className="section-number">01 / HOW IT WORKS</div>
-        <div className="how-copy">
-          <div className="display-line display-line-with-shortcut">
-            <span>Turn on Awake Lock.</span>
-            <Shortcut />
-          </div>
-          <p className="display-line muted">Step away from your desk.</p>
-          <p className="display-line">Your agent stays connected.</p>
-        </div>
-      </section>
-
-      <section className="product-proof" id="features">
-        <div className="proof-copy">
-          <div className="section-number">02 / RIGHT WHERE YOU NEED IT</div>
-          <h2>Quietly lives<br />in your menu bar.</h2>
-          <p>
-            See the connection-safe state at a glance, set a shortcut, and let InsomniMac start with your Mac.
-          </p>
-        </div>
-        <MenuDemo />
-      </section>
-
-      <section className="feature-list" aria-label="Features">
-        <div className="section-number">03 / SMALL, ON PURPOSE</div>
-        <div className="feature-row">
-          <p className="feature-index">A</p>
-          <h3>Persistent remote access</h3>
-          <p>Prevent system sleep so remote-control agents can keep reaching the Mac while you are away.</p>
-        </div>
-        <div className="feature-row">
-          <p className="feature-index">B</p>
-          <h3>Agent-aware remote mode</h3>
-          <p>When Remote Mode is active, supported agents know you are already away and can send screenshots or recordings when useful.</p>
-        </div>
-        <div className="feature-row">
-          <p className="feature-index">C</p>
-          <h3>One global shortcut</h3>
-          <p>Toggle Awake Lock without breaking focus, from anywhere on your Mac.</p>
-        </div>
-        <div className="feature-row">
-          <p className="feature-index">D</p>
-          <h3>Open source</h3>
-          <p>Small SwiftUI codebase. MIT licensed. Easy to inspect, fork, and improve.</p>
-        </div>
-      </section>
-
-      <section className="final-cta">
-        <div className="final-orb" />
-        <p className="eyebrow">Your remote session should not end because the Mac took a nap</p>
-        <h2>Stay away.<br /><em>Stay connected.</em></h2>
-        <div className="final-actions">
-          <a className="button button-primary" href="/downloads/InsomniMac.zip" download>
-            Download InsomniMac <ArrowIcon />
-          </a>
-          <a className="text-link" href={githubUrl} target="_blank" rel="noreferrer">
-            Read the source on GitHub <ArrowIcon />
-          </a>
-        </div>
-      </section>
-
-      <footer>
-        <a className="wordmark" href="#top"><span className="wordmark-dot" />InsomniMac</a>
-        <p>Free and open source.</p>
-        <p>Made for macOS · 2026</p>
+          <MenuDemo />
+        </section>
+      </main>
+      <footer className="wrap">
+        <Brand />
+        <a href={githubUrl}>View source on GitHub ↗</a>
       </footer>
-    </main>
+    </div>
   );
 }
