@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OrbitMac } from "@/components/OrbitMac";
 import { MenuDemo } from "@/components/MenuDemo";
 
 const githubUrl = "https://github.com/arisabogal/InsomniMac";
@@ -35,6 +35,24 @@ function Download() {
   );
 }
 
+// Sample successive ridgelines, flattening them into the grid at the bottom.
+function Horizon() {
+  return (
+    <svg className="horizon" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({ length: 26 }, (_, row) => {
+        const depth = row / 25;
+        const points = Array.from({ length: 241 }, (_, column) => {
+          const x = column * 5;
+          const wave = Math.sin(x / 56 + depth * 4) * 17 + Math.cos(x / 21 - depth * 2) * 7;
+          const ridge = 48 + wave + Math.sin(x / 117 + depth * 3) * 23;
+          return `${x},${(139 - ridge * (1 - depth) ** 2 - (25 - row) * 2).toFixed(1)}`;
+        });
+        return <polyline key={row} points={points.join(" ")} />;
+      })}
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <div id="top">
@@ -48,11 +66,12 @@ export default function Home() {
       </header>
       <main>
         <section className="hero">
+          <Horizon />
           <div className="wrap">
             <div className="copy">
-              <div className="eyebrow">Free &amp; open source</div>
-              <h1>Keep your Mac <span>wide awake.</span></h1>
-              <p>Step away without losing your remote session. InsomniMac keeps your Mac awake and your coding agents connected.</p>
+              <div className="eyebrow">Free &amp; open source · macOS</div>
+              <h1>You sleep.<span>Mac works.</span></h1>
+              <p>InsomniMac keeps your Mac awake so your remote sessions and coding agents can run through the night.</p>
               <div className="actions">
                 <Download />
                 <a href="#demo" className="button demo-link">
@@ -64,7 +83,7 @@ export default function Home() {
               </div>
               <small>macOS 26.2+ · Intel &amp; Apple silicon</small>
             </div>
-            <Image className="scene" src="/insomnimac-hero-transparent.png" alt="" width={1536} height={1024} priority unoptimized />
+            <OrbitMac />
           </div>
         </section>
 
@@ -72,7 +91,7 @@ export default function Home() {
           <article>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 2h8v2H8zm-2 2h2v6H6zm10 0h2v6h-2zM4 10h16v12H4z" />
-              <path fill="white" d="M10 13h4v3h-1v3h-2v-3h-1z" />
+              <path fill="#100e26" d="M10 13h4v3h-1v3h-2v-3h-1z" />
             </svg>
             <h2>Awake Lock</h2>
             <p>Prevent idle sleep with one shortcut. InsomniMac checks every five seconds and restores the lock if needed.</p>
@@ -95,7 +114,7 @@ export default function Home() {
 
         <section className="wrap demo" id="demo">
           <div>
-            <h2>Try the menu bar.</h2>
+            <h2>Take the controls.</h2>
             <p>Toggle Awake Lock, change the shortcut, or drag the little Mac around. Everything in this demo stays in your browser.</p>
             <div className="keys">
               Default shortcut
