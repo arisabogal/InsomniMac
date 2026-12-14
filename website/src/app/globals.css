@@ -113,6 +113,9 @@ kbd > span { width: 100%; display: flex; align-items: center; justify-content: c
 .menubar-app-button:focus-visible, .menu-row:focus-visible, .demo-relaunch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .status-menu { position: absolute; z-index: 3; top: 47px; right: 7px; width: 318px; padding: 7px; border: 1px solid rgba(177,196,226,.2); border-radius: 13px; background: rgba(9,10,13,.76); backdrop-filter: blur(26px) saturate(1.2); color: #edf1f8; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; box-shadow: 0 22px 54px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.025); }
 .menu-status { min-height: 25px; padding: 4px 10px; display: flex; align-items: center; font-size: 13px; font-weight: 600; }
+.awake-action { margin-left: auto; padding: 6px 12px; border: 0; border-radius: 7px; background: var(--accent-bright); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.awake-action:hover { background: #a3c0ff; }
+.awake-action:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .live-dot { display: inline-block; width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--accent); margin-right: 8px; box-shadow: 0 0 8px rgba(91,140,255,.6); }
 .live-dot.is-inactive { background: #747b86; box-shadow: none; }
 .menu-meta { padding: 0 10px 5px 24px; color: #939baa; font-size: 11px; }
