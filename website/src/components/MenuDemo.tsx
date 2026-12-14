@@ -207,12 +207,18 @@ export function MenuDemo() {
           <div className="menu-status">
             <span className={`live-dot${isActive ? "" : " is-inactive"}`} />
             Awake Lock {isActive ? "Active" : "Inactive"}
+            <button
+              className="awake-action"
+              type="button"
+              role="menuitem"
+              aria-label={isActive ? "Turn Off Awake Lock" : "Turn On Awake Lock"}
+              onClick={toggleAwakeLock}
+            >
+              {isActive ? "Turn Off" : "Turn On"}
+            </button>
           </div>
           <div className="menu-meta">Hotkey: {shortcut.join(" ")}</div>
           <div className="menu-rule" />
-          <button className="menu-row" type="button" role="menuitem" onClick={toggleAwakeLock}>
-            {isActive ? "Exit" : "Enter"} Awake Lock <span>{shortcut.join("")}</span>
-          </button>
           <button
             className="menu-row"
             type="button"
