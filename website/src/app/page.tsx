@@ -48,17 +48,11 @@ export default function Home() {
       </header>
       <main>
         <section className="hero">
-          <Image className="scene" src="/night.webp" alt="" fill priority unoptimized />
           <div className="wrap">
             <div className="copy">
-              <h1>Keep your Mac <span>awake.</span>
-                <svg viewBox="0 0 47 10" aria-hidden="true" fill="currentColor" fillRule="evenodd">
-                  <path id="letter-a" d="M1 3h6v1h1v6H1V9H0V7h1V6h5V5H1zm1 4v1h4V7z" />
-                  <path d="M9 3h2v5h1V5h2v3h1V3h2v6h-1v1h-3V9h-1v1h-2V9H9z" />
-                  <use href="#letter-a" x="18" />
-                  <path d="M27 0h2v5h2V4h1V3h3v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-3V9h-1V8h-2v2h-2zM37 3h6v1h1v3h-6v1h5v2h-6V9h-1V4h1zm1 2v1h4V5zm7 3h2v2h-2z" />
-                </svg></h1>
-              <p>InsomniMac keeps your Mac awake so remote sessions and coding agents stay connected while you’re away.</p>
+              <div className="eyebrow">Free &amp; open source</div>
+              <h1>Keep your Mac <span>wide awake.</span></h1>
+              <p>Step away without losing your remote session. InsomniMac keeps your Mac awake and your coding agents connected.</p>
               <div className="actions">
                 <Download />
                 <a href="#demo" className="button demo-link">
@@ -68,8 +62,9 @@ export default function Home() {
                   Try the demo
                 </a>
               </div>
-              <small>Free &amp; open source · macOS 26.2+ · Intel &amp; Apple silicon</small>
+              <small>macOS 26.2+ · Intel &amp; Apple silicon</small>
             </div>
+            <Image className="scene" src="/insomnimac-hero-transparent.png" alt="" width={1536} height={1024} priority unoptimized />
           </div>
         </section>
 
@@ -77,7 +72,7 @@ export default function Home() {
           <article>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 2h8v2H8zm-2 2h2v6H6zm10 0h2v6h-2zM4 10h16v12H4z" />
-              <path fill="var(--sky)" d="M10 13h4v3h-1v3h-2v-3h-1z" />
+              <path fill="white" d="M10 13h4v3h-1v3h-2v-3h-1z" />
             </svg>
             <h2>Awake Lock</h2>
             <p>Prevent idle sleep with one shortcut. InsomniMac checks every five seconds and restores the lock if needed.</p>
